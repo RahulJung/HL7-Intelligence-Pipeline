@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
+  <title id="title">HL7 Intelligence Pipeline architecture</title>
+  <desc id="desc">Synthetic HL7 messages move through ingestion, parsing, validation, transformation, storage, metrics, and anomaly detection.</desc>
+  <defs>
+    <linearGradient id="panel" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#edf7f6"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#0b1f28" flood-opacity=".16"/>
+    </filter>
+  </defs>
+  <rect width="960" height="520" rx="28" fill="#f5faf8"/>
+  <path d="M0 370 C150 330 230 430 370 390 C520 347 580 236 745 260 C835 273 895 235 960 200 L960 520 L0 520 Z" fill="#d8ece8"/>
+  <g filter="url(#shadow)">
+    <rect x="70" y="58" width="820" height="392" rx="20" fill="url(#panel)" stroke="#b6d7d1"/>
+  </g>
+  <g fill="none" stroke="#6d8f8a" stroke-width="3" stroke-linecap="round">
+    <path d="M208 168 H322"/>
+    <path d="M456 168 H570"/>
+    <path d="M704 168 H792"/>
+    <path d="M580 292 H456"/>
+    <path d="M322 292 H208"/>
+  </g>
+  <g font-family="Inter, Arial, sans-serif">
+    <g>
+      <rect x="96" y="118" width="112" height="100" rx="12" fill="#102a43"/>
+      <text x="152" y="158" text-anchor="middle" font-size="15" fill="#ffffff" font-weight="700">HL7</text>
+      <text x="152" y="184" text-anchor="middle" font-size="12" fill="#cfe8e2">Synthetic Input</text>
+    </g>
+    <g>
+      <rect x="322" y="118" width="134" height="100" rx="12" fill="#ffffff" stroke="#9fcac1"/>
+      <text x="389" y="158" text-anchor="middle" font-size="15" fill="#17343b" font-weight="700">Parse</text>
+      <text x="389" y="184" text-anchor="middle" font-size="12" fill="#52706b">MSH PID PV1 OBX</text>
+    </g>
+    <g>
+      <rect x="570" y="118" width="134" height="100" rx="12" fill="#ffffff" stroke="#9fcac1"/>
+      <text x="637" y="158" text-anchor="middle" font-size="15" fill="#17343b" font-weight="700">Validate</text>
+      <text x="637" y="184" text-anchor="middle" font-size="12" fill="#52706b">Required fields</text>
+    </g>
+    <g>
+      <rect x="792" y="118" width="92" height="100" rx="12" fill="#1f7a68"/>
+      <text x="838" y="158" text-anchor="middle" font-size="15" fill="#ffffff" font-weight="700">Store</text>
+      <text x="838" y="184" text-anchor="middle" font-size="12" fill="#d8f4ee">SQLite</text>
+    </g>
+    <g>
+      <rect x="580" y="242" width="138" height="100" rx="12" fill="#ffffff" stroke="#9fcac1"/>
+      <text x="649" y="282" text-anchor="middle" font-size="15" fill="#17343b" font-weight="700">Metrics</text>
+      <text x="649" y="308" text-anchor="middle" font-size="12" fill="#52706b">Latency and counts</text>
+    </g>
+    <g>
+      <rect x="322" y="242" width="134" height="100" rx="12" fill="#ffffff" stroke="#9fcac1"/>
+      <text x="389" y="282" text-anchor="middle" font-size="15" fill="#17343b" font-weight="700">Anomalies</text>
+      <text x="389" y="308" text-anchor="middle" font-size="12" fill="#52706b">Z-score checks</text>
+    </g>
+    <g>
+      <rect x="84" y="242" width="124" height="100" rx="12" fill="#b83a4b"/>
+      <text x="146" y="282" text-anchor="middle" font-size="15" fill="#ffffff" font-weight="700">Dead Letter</text>
+      <text x="146" y="308" text-anchor="middle" font-size="12" fill="#ffe1e5">Failed messages</text>
+    </g>
+    <text x="480" y="410" text-anchor="middle" font-size="18" fill="#17343b" font-weight="700">Privacy-aware synthetic interoperability workflow</text>
+  </g>
+</svg>

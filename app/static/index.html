@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HL7 Intelligence Pipeline</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">H7</span>
+        <span>HL7 Intelligence Pipeline</span>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <a href="#try-it">Try it</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#signals">AI signals</a>
+        <a href="#analytics">Analytics</a>
+        <a href="/docs">API docs</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Synthetic healthcare interoperability demo</p>
+          <h1>Parse, validate, transform, and analyze HL7 v2 messages.</h1>
+          <p class="hero-copy">
+            This portfolio application receives synthetic HL7 messages, validates required
+            clinical interoperability fields, hashes patient identifiers, stores structured records,
+            tracks failed messages, and exposes analytics for AI-ready surveillance workflows.
+          </p>
+          <div class="actions">
+            <a class="button" href="#try-it">Process a message</a>
+            <a class="button secondary" href="/docs">Open API docs</a>
+          </div>
+        </div>
+        <div class="visual" aria-hidden="true">
+          <img src="/static/pipeline-visual.svg" alt="" />
+        </div>
+      </section>
+
+      <section class="metrics-strip" aria-label="Pipeline metrics">
+        <div class="metric">
+          <span>Total messages</span>
+          <strong id="metric-total">0</strong>
+        </div>
+        <div class="metric">
+          <span>Successful</span>
+          <strong id="metric-success">0</strong>
+        </div>
+        <div class="metric">
+          <span>Failed</span>
+          <strong id="metric-failed">0</strong>
+        </div>
+        <div class="metric">
+          <span>Success rate</span>
+          <strong id="metric-rate">0%</strong>
+        </div>
+      </section>
+
+      <section class="section" id="try-it">
+        <div class="section-header">
+          <h2>Live HL7 Processing Workbench</h2>
+          <p>
+            Submit the sample message or paste another synthetic HL7 v2 message. The backend will
+            parse segments, validate required fields, normalize values, hash the patient ID, and
+            persist the result.
+          </p>
+        </div>
+        <div class="workbench">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Synthetic HL7 message</h3>
+              <button class="button secondary" id="reset-message" type="button">Reset sample</button>
+            </div>
+            <textarea id="message-input" spellcheck="false" aria-label="HL7 message"></textarea>
+            <div class="form-footer">
+              <button class="button" id="submit-message" type="button">Process message</button>
+              <span>Only synthetic messages should be used.</span>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>API response</h3>
+              <span id="metric-latency">0 ms</span>
+            </div>
+            <pre class="result" id="result-box">Ready.</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how-it-works">
+        <div class="section-header">
+          <h2>How This App Works</h2>
+          <p>
+            The application is built as a backend pipeline with clear service boundaries. Each
+            service does one job and produces structured output for the next stage.
+          </p>
+        </div>
+        <div class="explainer-grid">
+          <article class="step">
+            <div class="step-number">1</div>
+            <h3>Ingest</h3>
+            <p>FastAPI accepts one message or a batch as JSON or plain text through `/api/hl7/process`.</p>
+          </article>
+          <article class="step">
+            <div class="step-number">2</div>
+            <h3>Parse and Validate</h3>
+            <p>The parser extracts MSH, PID, PV1, and OBX fields, then validates required segments and fields.</p>
+          </article>
+          <article class="step">
+            <div class="step-number">3</div>
+            <h3>Transform and Store</h3>
+            <p>Gender, encounter class, timestamps, and birth year are normalized before SQLAlchemy persistence.</p>
+          </article>
+          <article class="step">
+            <div class="step-number">4</div>
+            <h3>Measure and Detect</h3>
+            <p>Metrics summarize pipeline health, and signal scoring flags unusual symptom patterns.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="signals">
+        <div class="section-header">
+          <h2>AI/ML Signal Detection</h2>
+          <p>
+            The pipeline converts synthetic HL7 events into ML-ready features, then scores symptom
+            patterns by facility and date. The current model is intentionally explainable: volume,
+            z-score, and emergency-encounter share combine into a simple risk score.
+          </p>
+        </div>
+        <div class="data-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Top surveillance signals</h3>
+              <span>Explainable scoring</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Risk</th>
+                    <th>Symptom</th>
+                    <th>Facility</th>
+                    <th>Date</th>
+                    <th>Z-score</th>
+                    <th>Level</th>
+                  </tr>
+                </thead>
+                <tbody id="signals-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Model explanation</h3>
+            </div>
+            <div class="signal-explainer">
+              <p>
+                This is an AI-ready surveillance workflow: HL7 messages become structured features,
+                features become time-series aggregates, and aggregates are scored for unusual
+                patterns. The score is transparent enough for debugging and demonstration.
+              </p>
+              <ul>
+                <li><strong>Volume:</strong> more symptom events increase the score.</li>
+                <li><strong>Z-score:</strong> days above baseline increase the score.</li>
+                <li><strong>Acuity:</strong> emergency encounter share increases the score.</li>
+              </ul>
+              <pre class="result" id="signal-explanation">Process messages to generate signals.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="analytics">
+        <div class="section-header">
+          <h2>Operational Analytics</h2>
+          <p>
+            The same APIs used by the Streamlit dashboard power these embedded summaries.
+          </p>
+        </div>
+        <div class="data-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Recent processed messages</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Control ID</th>
+                    <th>Type</th>
+                    <th>Facility</th>
+                    <th>Encounter</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="messages-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Messages by facility</h3>
+            </div>
+            <div class="mini-bars" id="facility-bars"></div>
+            <div class="panel-header">
+              <h3>Messages by type</h3>
+            </div>
+            <div class="mini-bars" id="type-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Recent failed messages</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Error reason</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody id="failures-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Independent synthetic-data-only technical demonstration. No real patient data, private logs,
+      proprietary architecture, or production system information is used.
+    </footer>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
