@@ -10,3 +10,17 @@ data/
 dist/
 build/
 .DS_Store
+
+# Private configuration and runtime state
+.idea/
+*.pem
+*.key
+*.p12
+*.pfx
+.env.*
+!.env.example
+*.env
+*.sqlite*
+*.db*
+*.private.md
+compose.override.yaml

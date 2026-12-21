@@ -1,5 +1,9 @@
 # HL7 Intelligence Pipeline: A Synthetic Healthcare Interoperability and Analytics Platform
 
+[HL7 interface](http://18.222.197.233:8080/) · [Analytics dashboard](http://18.222.197.233:8082/) · [EC2 deployment](EC2.md)
+
+Public HTTP demonstration. Use only public or synthetic data. Some actions are restricted and the address may change.
+
 ## Overview
 
 HL7 Intelligence Pipeline is a complete Python application for synthetic HL7 v2 ingestion, validation, transformation, persistence, observability, analytics, explainable anomaly detection, and AI/ML-ready symptom signal scoring. It is designed as a public portfolio project that demonstrates backend engineering and healthcare interoperability skills without using private data or proprietary system details.

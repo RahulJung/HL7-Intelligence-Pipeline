@@ -1,0 +1,18 @@
+services:
+  api:
+    image: hl7-pipeline:local
+    restart: unless-stopped
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DATABASE_URL: sqlite:///./data/hl7_pipeline.db
+      PATIENT_HASH_SALT: ${PATIENT_HASH_SALT:?Set a persistent salt in .env}
+    volumes: ["./data:/app/data"]
+  dashboard:
+    image: hl7-pipeline:local
+    restart: unless-stopped
+    command: streamlit run dashboard/streamlit_app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    ports: ["127.0.0.1:8501:8501"]
+    environment:
+      API_BASE_URL: http://api:8000
+      OPENBLAS_NUM_THREADS: "1"
+    depends_on: [api]

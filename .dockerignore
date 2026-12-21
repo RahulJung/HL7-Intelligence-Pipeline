@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!app/
+!app/**
+!dashboard/
+!dashboard/**
+**/__pycache__/
+**/*.pyc
+**/*.db
+**/.env
+**/*.env
+**/*.pem
+**/*.key
+**/.env.*
+**/*.sqlite*
+**/secrets.toml
