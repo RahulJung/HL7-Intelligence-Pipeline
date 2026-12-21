@@ -23,13 +23,13 @@ Allow about five minutes for the three exercises on page 2 of the [independent r
 |---|---|---|
 | [Workbench](http://18.222.197.233:8080/#try-it) | Click **Reset sample**, then **Process message**. Remove the `PV1` line and submit again. | Find the first control ID in recent messages. The second submission should report a missing segment. |
 | [Operational analytics](http://18.222.197.233:8080/#analytics) | Select `DEMO_NORTH`, then `DEMO_WEST`. Clear **Flagged days only**. | Compare the December 7 and December 16 peaks with surrounding days. |
-| [Signal detection](http://18.222.197.233:8080/#signals) | Find a high-scoring fever signal for one of those facilities. | Compare the observation count and emergency share with the explanation. |
+| [Statistical signal detection](http://18.222.197.233:8080/#signals) | Find a high-scoring fever signal for one of those facilities. | Compare the observation count and emergency share with the explanation. |
 
 ## Contents
 
 - [Research question and scope](#research-question-and-scope) · [Architecture](#architecture) · [Synthetic data](#synthetic-data)
 - [Detection and evaluation](#detection-and-evaluation) · [Local setup](#local-setup) · [Testing](#testing)
-- [API reference](#api-reference) · [AWS deployment](#aws-deployment) · [Future work and research directions](#future-work-and-research-directions)
+- [API reference](#api-reference) · [AWS deployment](#aws-deployment) · [Future work and research directions](#future-work-and-research-directions) · [Related research](#related-research-and-development)
 
 ## Research question and scope
 
@@ -38,6 +38,10 @@ Can a reviewer trace a change in daily message volume back to accepted encounter
 The parser reads admission, discharge and transfer (ADT) messages and optional observation (OBX) segments. Validation checks for `MSH`, `PID` and `PV1`, plus a control ID, message type, sending facility and timestamp. Failed submissions appear in operational metrics and a separate error table. Only accepted messages contribute to daily volume.
 
 These checks cover a subset of HL7 v2. The synthetic examples illustrate reporting patterns and cannot establish disease incidence or clinical risk.
+
+### Public health significance
+
+A drop in accepted messages can reflect a broken feed even when encounter volume stays constant. Compare validation failures with accepted counts before interpreting a facility trend. The control ID gives reviewers a way to trace an individual submission through that check.
 
 ## Architecture
 
@@ -51,7 +55,7 @@ flowchart TD
     E --> G[Database]
     G --> H[Metrics API]
     G --> I[Anomaly Detection Service]
-    G --> K[AI/ML Signal Detection Service]
+    G --> K[Statistical Signal Detection]
     H --> J[Integrated Analytics]
     I --> J
     K --> J
@@ -90,7 +94,19 @@ OBX|1|ST|SYMPTOM||FEVER
 
 [Symptom scoring](app/services/signal_detection.py) groups observations by facility, date and symptom. Each observation adds eight points up to 35. Each positive standard deviation adds 25 points up to 45. Emergency encounters contribute up to 20 points in proportion to their share. The rounded score is low below 40, medium from 40 to 69 and high from 70 onward.
 
+### How to read a signal score
+
+A facility reporting five fever observations with a z-score of 1 and two emergency encounters earns 35 volume points, 25 deviation points and 8 emergency points. The total of **68** falls in the Medium band. The score ranks signals for review and has no probability interpretation.
+
+The dashboard’s **Model explanation** panel displays a fixed sentence populated with the highest-ranked signal’s symptom, facility, count, z-score and emergency share. Despite the historical `/api/ml/signals` route name, the calculation uses fixed rules and descriptive statistics. No trained model or language model generates the score or text.
+
+### Reproducible checks and limitations
+
 On a freshly seeded database, check for 25 messages at `DEMO_NORTH` on December 7 and `DEMO_WEST` on December 16. Compare both with `DEMO_CENTRAL`, which has no injected spike. Shared demo counts can change with submissions. This exercise checks known inputs and provides no estimate of real-world detection accuracy.
+
+The baseline uses observed dates, including the date under review. Missing days can therefore disappear from the comparison, and a spike can raise its own baseline.
+
+For a validation benchmark, prepare labeled valid and malformed messages, vary one required field at a time and count false acceptances and false rejections. For a throughput benchmark, record the database, hardware, concurrency and input mix alongside messages per second and 95th-percentile latency. These are proposed measurements.
 
 ## Local setup
 
@@ -108,7 +124,7 @@ uvicorn app.main:app --reload
 
 The API will be available at `http://localhost:8000`.
 
-The built-in landing UI will be available at `http://localhost:8000/`. It includes an explanation of the pipeline, a synthetic HL7 submission form, live metrics, recent processed messages, failed-message visibility, and AI/ML signal detection output.
+The built-in landing UI will be available at `http://localhost:8000/`. It includes an explanation of the pipeline, a synthetic HL7 submission form, live metrics, recent processed messages, failed-message visibility, and statistical signal scores.
 
 ### Integrated analytics
 
@@ -184,6 +200,15 @@ The [EC2 guide](EC2.md) describes the gateway and deployment configuration. The 
 - Compare the current baseline with a rolling baseline that uses only prior days. Measure false alarms and detection delays against labeled synthetic spikes.
 - Simulate duplicate messages and delayed batches to test whether reporting artifacts can be distinguished from changes in encounter volume.
 - Map encounters and observations to FHIR resources and test which fields survive a round trip.
+
+## Related research and development
+
+These projects explore complementary stages of public health surveillance. Each runs independently. The links describe research topics and do not imply a shared data feed.
+
+| Companion project | What to explore |
+|---|---|
+| [AI-Assisted Public Health Surveillance Platform](https://github.com/RahulJung/AI-Assisted-Public-Health-Surveillance-Platform) | Compare competing explanations for simulated alerts using model flags, reporting delays and source excerpts. |
+| [Public Syndromic Surveillance Platform](https://github.com/RahulJung/Public-Health-Analytics-and-Early-Warning-Platform) | Compare state-level emergency department trends using public CDC aggregates and synthetic examples. |
 
 ## References and license
 
