@@ -24,3 +24,11 @@ def test_failed_message_persistence(db_session) -> None:
     failures = db_session.query(FailedMessage).all()
     assert len(failures) == 1
     assert failures[0].error_reason == "Missing required PID segment"
+
+
+def test_public_processor_discards_raw_payloads(db_session):
+    processor = HL7Processor(retain_raw=False)
+    assert processor.process(VALID_MESSAGE, db_session).status == "SUCCESS"
+    assert processor.process(VALID_MESSAGE, db_session).status == "FAILED"
+    assert db_session.query(ProcessedMessage).one().raw_message == ""
+    assert db_session.query(FailedMessage).one().raw_message == ""

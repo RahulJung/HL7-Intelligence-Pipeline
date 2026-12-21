@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>HL7 Intelligence Pipeline</title>
-    <link rel="stylesheet" href="/static/styles.css" />
+    <link rel="stylesheet" href="/static/styles.css?v=3" />
   </head>
   <body>
     <header class="topbar">
@@ -32,7 +32,7 @@
             tracks failed messages, and exposes analytics for AI-ready surveillance workflows.
           </p>
           <div class="actions">
-            <a class="button" href="#try-it">Process a message</a>
+            <a class="button" href="#analytics">Explore analytics</a>
             <a class="button secondary" href="/docs">Open API docs</a>
           </div>
         </div>
@@ -64,7 +64,7 @@
         <div class="section-header">
           <h2>Live HL7 Processing Workbench</h2>
           <p>
-            Submit the sample message or paste another synthetic HL7 v2 message. The backend will
+            Submit the sample or paste one synthetic HL7 v2 message. Use fictional data only. This public demo uses HTTP and shares message IDs, facilities and analytics with all visitors. The backend will
             parse segments, validate required fields, normalize values, hash the patient ID, and
             persist the result.
           </p>
@@ -84,7 +84,7 @@
           <div class="panel">
             <div class="panel-header">
               <h3>API response</h3>
-              <span id="metric-latency">0 ms</span>
+              <span>Average latency <strong id="metric-latency">0 ms</strong></span>
             </div>
             <pre class="result" id="result-box">Ready.</pre>
           </div>
@@ -179,8 +179,26 @@
         <div class="section-header">
           <h2>Operational Analytics</h2>
           <p>
-            The same APIs used by the Streamlit dashboard power these embedded summaries.
+            Daily counts use the message date of each successful synthetic record. Flags mark facility counts more than two standard deviations above that facility’s mean across observed days.
           </p>
+        </div>
+        <div class="panel trends">
+          <div class="panel-header">
+            <h3>Daily message volume</h3>
+            <label>Facility <select id="facility-filter"><option value="">All facilities</option></select></label>
+          </div>
+          <p id="volume-summary" aria-live="polite"></p>
+          <div id="volume-chart" aria-label="Daily successful message counts"></div>
+          <div class="panel-header">
+            <h3>Volume anomalies</h3>
+            <label><input type="checkbox" id="flagged-only" checked /> Flagged days only</label>
+          </div>
+          <div class="table-wrap anomaly-list">
+            <table>
+              <thead><tr><th>Date</th><th>Facility</th><th>Messages</th><th>Daily mean</th><th>Z-score</th><th>Status</th></tr></thead>
+              <tbody id="anomaly-body"></tbody>
+            </table>
+          </div>
         </div>
         <div class="data-grid">
           <div class="panel">
@@ -241,6 +259,7 @@
       proprietary architecture, or production system information is used.
     </footer>
 
-    <script src="/static/app.js"></script>
+    <script defer src="/charts/plotly.min.js"></script>
+    <script defer src="/static/app.js?v=4"></script>
   </body>
 </html>

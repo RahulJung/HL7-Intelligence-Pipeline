@@ -365,33 +365,6 @@ th {
   padding-left: 20px;
 }
 
-.mini-bars {
-  display: grid;
-  gap: 12px;
-  padding: 16px 18px 18px;
-}
-
-.bar-row {
-  display: grid;
-  grid-template-columns: 110px 1fr 40px;
-  gap: 10px;
-  align-items: center;
-  font-size: 13px;
-}
-
-.bar-track {
-  height: 10px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #e6eeee;
-}
-
-.bar-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-}
-
 .footer {
   padding: 24px clamp(18px, 4vw, 56px) 44px;
   color: var(--muted);
@@ -426,7 +399,17 @@ th {
     grid-template-columns: 1fr;
   }
 
-  .bar-row {
-    grid-template-columns: 86px 1fr 34px;
-  }
 }
+
+.panel { min-width: 0; }
+.trends { margin-bottom: 20px; }
+.trends .panel-header { flex-wrap: wrap; }
+.trends label, #volume-summary { font-size: 14px; color: var(--muted); }
+#volume-summary { margin: 16px 18px 0; }
+#facility-filter { padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--accent-dark); }
+#flagged-only { accent-color: var(--accent); }
+#volume-chart { padding: 8px; }
+.table-wrap { max-height: 420px; }
+.table-wrap th { position: sticky; top: 0; background: white; }
+.anomaly-list { max-height: 300px; }
+.mini-bars { display: block; min-width: 0; padding: 4px; }

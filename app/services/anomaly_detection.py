@@ -16,7 +16,7 @@ class AnomalyDetectionService:
             return []
 
         frame = pd.DataFrame(rows, columns=["facility", "message_datetime"])
-        frame["date"] = pd.to_datetime(frame["message_datetime"]).dt.date.astype(str)
+        frame["date"] = frame["message_datetime"].map(lambda value: value.date().isoformat())
         counts = frame.groupby(["facility", "date"]).size().reset_index(name="message_count")
 
         outputs: list[dict] = []

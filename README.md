@@ -1,14 +1,14 @@
 # HL7 Intelligence Pipeline: A Synthetic Healthcare Interoperability and Analytics Platform
 
-[HL7 interface](http://18.222.197.233:8080/) · [Analytics dashboard](http://18.222.197.233:8082/) · [EC2 deployment](EC2.md)
+[HL7 interface](http://18.222.197.233:8080/) · [Analytics dashboard](http://18.222.197.233:8080/#analytics) · [EC2 deployment](EC2.md)
 
-Public HTTP demonstration. Use only public or synthetic data. Some actions are restricted and the address may change.
+Public HTTP demonstration. Use only public or synthetic data. Single-message submissions are public. Batch submissions are restricted and the address may change.
 
 ## Overview
 
 HL7 Intelligence Pipeline is a complete Python application for synthetic HL7 v2 ingestion, validation, transformation, persistence, observability, analytics, explainable anomaly detection, and AI/ML-ready symptom signal scoring. It is designed as a public portfolio project that demonstrates backend engineering and healthcare interoperability skills without using private data or proprietary system details.
 
-The application accepts synthetic HL7 messages through a FastAPI backend, parses key ADT and OBX fields, validates required segments, hashes patient identifiers before storage, persists valid messages, routes invalid messages to a dead-letter table, exposes operational APIs, powers a Streamlit analytics dashboard, and produces explainable surveillance-style signals from symptom observations.
+The application accepts synthetic HL7 messages through a FastAPI backend, parses key ADT and OBX fields, validates required segments, hashes patient identifiers before storage, persists valid messages, routes invalid messages to a dead-letter table, exposes operational APIs, powers an integrated analytics dashboard, and produces explainable surveillance-style signals from symptom observations.
 
 ## Why This Project Matters
 
@@ -26,7 +26,7 @@ Healthcare data pipelines need reliable ingestion, validation, privacy-aware tra
 - Explainable z-score anomaly detection by facility and date
 - AI/ML-ready symptom signal detection with risk scoring by facility, date, OBX symptom, z-score, and emergency encounter share
 - Built-in landing UI with live HL7 submission, metrics, recent messages, failed messages, and AI/ML signal detection
-- Streamlit dashboard with Plotly visualizations
+- Integrated Plotly charts with facility filtering and a daily anomaly table
 - Synthetic HL7 message generator with valid and intentionally invalid examples
 - Pytest coverage for parser, validator, transformer, hashing, and processor behavior
 - Docker and Docker Compose support
@@ -44,7 +44,7 @@ flowchart TD
     G --> H[Metrics API]
     G --> I[Anomaly Detection Service]
     G --> K[AI/ML Signal Detection Service]
-    H --> J[Streamlit Dashboard]
+    H --> J[Integrated Analytics]
     I --> J
     K --> J
 ```
@@ -59,7 +59,6 @@ flowchart TD
 - python-hl7
 - Pandas
 - Plotly
-- Streamlit
 - pytest
 - Docker and Docker Compose
 - Ruff
@@ -101,27 +100,11 @@ The API will be available at `http://localhost:8000`.
 
 The built-in landing UI will be available at `http://localhost:8000/`. It includes an explanation of the pipeline, a synthetic HL7 submission form, live metrics, recent processed messages, failed-message visibility, and AI/ML signal detection output.
 
-## Dashboard
+## Integrated analytics
 
-Start the dashboard in a separate terminal:
+Open [Analytics](http://localhost:8000/#analytics) on the main page. Inspect the daily volume chart by facility, hover over chart points for counts, and clear **Flagged days only** to view all facility-day observations. A red point marks a day when at least one selected facility exceeded its volume threshold.
 
-```bash
-cd hl7-intelligence-pipeline
-source .venv/bin/activate
-streamlit run dashboard/streamlit_app.py
-```
-
-The dashboard will be available at `http://localhost:8501`.
-
-### Dashboard Screenshots Placeholder
-
-Add screenshots here after running the API and dashboard locally:
-
-- Summary metrics
-- Message type and facility charts
-- Daily message volume
-- Failed-message table
-- Anomaly detection table
+To populate the configured demo database, run `python -m app.seed_demo` or `docker compose exec -T api python -m app.seed_demo` inside a running Compose deployment. The command processes 30 days of synthetic ADT messages across three fictional facilities, including two volume spikes and three intentional validation failures. Repeating it skips existing demo records. The public gateway accepts single synthetic messages and blocks batch submissions.
 
 ## How To Run With Docker
 
@@ -132,7 +115,7 @@ docker compose up --build
 
 API: `http://localhost:8000`
 
-Dashboard: `http://localhost:8501`
+Analytics: `http://localhost:8000/#analytics`
 
 To run with PostgreSQL, enable the Compose profile and set `DATABASE_URL` for the API service:
 

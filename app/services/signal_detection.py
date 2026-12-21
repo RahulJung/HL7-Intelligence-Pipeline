@@ -37,7 +37,7 @@ class SignalDetectionService:
             rows,
             columns=["facility", "message_datetime", "encounter_class", "observation_type", "symptom"],
         )
-        frame["date"] = pd.to_datetime(frame["message_datetime"]).dt.date.astype(str)
+        frame["date"] = frame["message_datetime"].map(lambda value: value.date().isoformat())
         frame["symptom"] = frame["symptom"].str.upper().str.strip()
         frame["observation_type"] = frame["observation_type"].fillna("").str.upper().str.strip()
         frame = frame[

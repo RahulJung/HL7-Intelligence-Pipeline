@@ -1,3 +1,5 @@
+import os
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -20,7 +22,13 @@ from app.services.processor import HL7Processor
 from app.services.signal_detection import SignalDetectionService
 
 router = APIRouter()
-processor = HL7Processor()
+PUBLIC_DEMO = os.getenv("PUBLIC_DEMO", "").lower() == "true"
+processor = HL7Processor(retain_raw=not PUBLIC_DEMO)
+# The public workbench shows operational fields only.
+PRIVATE_FIELDS = {
+    "patient_id_hash", "patient_gender", "patient_birth_year", "assigned_location",
+    "observations", "sending_application", "receiving_application", "receiving_facility",
+}
 metrics_service = MetricsService()
 anomaly_service = AnomalyDetectionService()
 signal_service = SignalDetectionService()
@@ -34,11 +42,13 @@ def health() -> dict[str, str]:
 @router.post("/api/hl7/process", response_model=ProcessingResponse)
 async def process_hl7(request: Request, db: Session = Depends(get_db)) -> ProcessingResponse:
     content_type = request.headers.get("content-type", "")
-    if "application/json" in content_type:
-        payload = HL7MessageRequest.model_validate(await request.json())
-        message = payload.message
-    else:
-        message = (await request.body()).decode("utf-8")
+    try:
+        if "application/json" in content_type:
+            message = HL7MessageRequest.model_validate(await request.json()).message
+        else:
+            message = (await request.body()).decode("utf-8")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Expected a single HL7 message") from exc
     return processor.process(message, db)
 
 
@@ -47,7 +57,10 @@ def process_batch(payload: HL7BatchRequest, db: Session = Depends(get_db)) -> li
     return [processor.process(message, db) for message in payload.messages]
 
 
-@router.get("/api/messages", response_model=list[ProcessedMessageOut])
+@router.get(
+    "/api/messages", response_model=list[ProcessedMessageOut],
+    response_model_exclude={"__all__": PRIVATE_FIELDS} if PUBLIC_DEMO else None,
+)
 def list_messages(
     db: Session = Depends(get_db),
     limit: int = Query(default=50, ge=1, le=500),
@@ -64,7 +77,10 @@ def list_messages(
     )
 
 
-@router.get("/api/messages/errors", response_model=list[FailedMessageOut])
+@router.get(
+    "/api/messages/errors", response_model=list[FailedMessageOut],
+    response_model_exclude={"__all__": {"raw_message"}} if PUBLIC_DEMO else None,
+)
 def list_failed_messages(
     db: Session = Depends(get_db),
     limit: int = Query(default=50, ge=1, le=500),
@@ -80,7 +96,10 @@ def list_failed_messages(
     )
 
 
-@router.get("/api/messages/{message_id}", response_model=ProcessedMessageOut)
+@router.get(
+    "/api/messages/{message_id}", response_model=ProcessedMessageOut,
+    response_model_exclude=PRIVATE_FIELDS if PUBLIC_DEMO else None,
+)
 def get_message(message_id: int, db: Session = Depends(get_db)) -> ProcessedMessage:
     message = db.scalar(
         select(ProcessedMessage)

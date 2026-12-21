@@ -154,7 +154,7 @@ def build_whitepaper() -> None:
     metadata = [
         ("Project type", "Public portfolio technical demonstration"),
         ("Data posture", "Synthetic HL7 messages only; no real patient data"),
-        ("Core stack", "Python 3.12, FastAPI, SQLAlchemy, SQLite, Pandas, Streamlit, Docker"),
+        ("Core stack", "Python 3.12, FastAPI, SQLAlchemy, SQLite, Pandas, Plotly, Docker"),
         ("Document status", "Technical whitepaper"),
     ]
     for row, (label, value) in zip(meta.rows, metadata, strict=True):
@@ -247,7 +247,7 @@ def build_whitepaper() -> None:
         doc,
         [
             ("Landing UI", "Built-in browser interface at / with live message submission, metrics, recent messages, failed messages, and AI/ML signal detection."),
-            ("Streamlit dashboard", "Dashboard for metrics, charts, failed messages, anomaly output, and signal detection."),
+            ("Integrated dashboard", "Dashboard for metrics, charts, failed messages, anomaly output, and signal detection."),
             ("Processing API", "POST /api/hl7/process and POST /api/hl7/batch."),
             ("Metrics API", "GET /api/metrics/summary."),
             ("Anomaly API", "GET /api/anomalies."),

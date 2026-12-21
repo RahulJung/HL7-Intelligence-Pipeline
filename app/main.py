@@ -31,3 +31,13 @@ app.include_router(router)
 @app.get("/", include_in_schema=False)
 def landing_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/charts/plotly.min.js", include_in_schema=False)
+def plotly_bundle() -> FileResponse:
+    from importlib.resources import files
+
+    bundle = files("plotly").joinpath("package_data", "plotly.min.js")
+    return FileResponse(
+        str(bundle), media_type="application/javascript", headers={"Cache-Control": "public, max-age=86400"}
+    )

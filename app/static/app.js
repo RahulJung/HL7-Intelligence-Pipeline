@@ -1,17 +1,20 @@
-const sampleMessage = `MSH|^~\\&|SYNTHETIC_HOSPITAL|FACILITY_A|PUBLIC_HEALTH_APP|RECEIVER|202605061200||ADT^A01|WEB${Date.now()}|P|2.5\rPID|1||PAT12345||SYNTHETIC^PATIENT||19800101|M\rPV1|1|E|ER||||1234^SYNTHETIC_PHYSICIAN\rOBX|1|ST|SYMPTOM||FEVER`;
+const sampleMessage = () => `MSH|^~\\&|SYNTHETIC_HOSPITAL|FACILITY_A|PUBLIC_HEALTH_APP|RECEIVER|202612191200||ADT^A01|WEB${Date.now()}|P|2.5\rPID|1||PAT12345||SYNTHETIC^PATIENT||19800101|M\rPV1|1|E|ER||||1234^SYNTHETIC_PHYSICIAN\rOBX|1|ST|SYMPTOM||FEVER`;
 
 const messageInput = document.querySelector("#message-input");
 const resultBox = document.querySelector("#result-box");
 const submitButton = document.querySelector("#submit-message");
 const resetButton = document.querySelector("#reset-message");
 
-messageInput.value = sampleMessage;
+let currentSample = sampleMessage();
+messageInput.value = currentSample;
 
 const formatNumber = (value) => new Intl.NumberFormat().format(value ?? 0);
 
 async function fetchJson(path, options = {}) {
   const response = await fetch(path, options);
   if (!response.ok) {
+    if (response.status === 429) throw new Error("Too many submissions. Wait a few seconds and try again.");
+    if (response.status === 413) throw new Error("The public demo accepts messages up to 16 KiB.");
     throw new Error(`${response.status} ${response.statusText}`);
   }
   return response.json();
@@ -21,26 +24,86 @@ function setMetric(id, value) {
   document.querySelector(`#${id}`).textContent = value;
 }
 
-function renderBars(containerId, values) {
-  const container = document.querySelector(`#${containerId}`);
-  const entries = Object.entries(values || {});
-  const max = Math.max(...entries.map(([, count]) => count), 1);
-  if (entries.length === 0) {
-    container.innerHTML = "<p class=\"empty\">No data yet.</p>";
+const plotStyle = {
+  font: { family: "system-ui, sans-serif", color: "#15584b" },
+  margin: { t: 16, b: 50, l: 52, r: 22 },
+  yaxis: { rangemode: "tozero", gridcolor: "#edf2f0", fixedrange: true },
+};
+const plotOptions = { responsive: true, displaylogo: false, displayModeBar: false };
+
+function renderBars(id, values) {
+  const node = document.getElementById(id);
+  const labels = Object.keys(values);
+  if (!labels.length || !window.Plotly) {
+    node.textContent = labels.map(k => k + " · " + values[k]).join(" / ") || "No data yet.";
     return;
   }
-  container.innerHTML = entries
-    .map(([label, count]) => {
-      const width = Math.max((count / max) * 100, 4);
-      return `
-        <div class="bar-row">
-          <span>${label}</span>
-          <div class="bar-track"><div class="bar-fill" style="width:${width}%"></div></div>
-          <strong>${count}</strong>
-        </div>
-      `;
-    })
-    .join("");
+  Plotly.react(node, [{
+    type: "bar", x: labels.map(escaped), y: Object.values(values), marker: { color: "#1f7a68" },
+    text: Object.values(values).map(formatNumber), textposition: "auto",
+    hovertemplate: "%{x} · %{y} messages<extra></extra>",
+  }], { ...plotStyle, height: 215, xaxis: { automargin: true, fixedrange: true } }, plotOptions);
+}
+
+const facilityFilter = document.querySelector("#facility-filter");
+const flaggedOnly = document.querySelector("#flagged-only");
+let dailyRows = [];
+
+function renderTrends() {
+  const rows = dailyRows.filter(row => !facilityFilter.value || row.facility === facilityFilter.value);
+  const totals = new Map();
+  const flags = new Set();
+  let count = 0;
+  for (const row of rows) {
+    totals.set(row.date, (totals.get(row.date) || 0) + row.message_count);
+    if (row.anomaly_flag) flags.add(row.date);
+    count += row.message_count;
+  }
+  const dates = [...totals.keys()].sort();
+  const plural = (n, unit) => formatNumber(n) + " " + unit + (n === 1 ? "" : "s");
+  setMetric("volume-summary", [
+    plural(count, "message"), plural(dates.length, "observed day"), plural(flags.size, "flagged day"),
+  ].join(" · "));
+  const chart = document.querySelector("#volume-chart");
+  if (dates.length && window.Plotly) {
+    Plotly.react(chart, [{
+      type: "scatter", mode: "lines+markers", x: dates, y: dates.map(date => totals.get(date)),
+      line: { color: "#1f7a68", width: 3 }, fill: "tozeroy", fillcolor: "rgba(31,122,104,.08)",
+      marker: { size: dates.map(date => flags.has(date) ? 11 : 6),
+        color: dates.map(date => flags.has(date) ? "#b83a4b" : "#1f7a68") },
+      text: dates.map(date => flags.has(date) ? " · Flagged facility" : ""),
+      hovertemplate: "%{x|%b %d, %Y}<br>%{y} messages%{text}<extra></extra>",
+    }], { ...plotStyle, height: 280, xaxis: { type: "date", tickformat: "%b %d", fixedrange: true } }, plotOptions);
+  } else {
+    chart.textContent = dates.length ? "Chart unavailable. View daily counts in the table." : "No dated messages yet.";
+  }
+  const body = document.querySelector("#anomaly-body");
+  body.replaceChildren();
+  for (const row of rows) {
+    if (flaggedOnly.checked && !row.anomaly_flag) continue;
+    const tr = body.insertRow();
+    for (const value of [row.date, row.facility, row.message_count, row.baseline_average, row.z_score]) {
+      tr.insertCell().textContent = value;
+    }
+    const status = document.createElement("span");
+    status.className = row.anomaly_flag ? "status failed" : "status";
+    status.textContent = row.anomaly_flag ? "Flagged" : "Typical";
+    tr.insertCell().append(status);
+  }
+  if (!body.rows.length) {
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = 6;
+    cell.textContent = rows.length ? "No flags for this selection." : "No observations yet.";
+  }
+}
+
+facilityFilter.addEventListener("change", renderTrends);
+flaggedOnly.addEventListener("change", renderTrends);
+
+function escaped(value) {
+  const span = document.createElement("span");
+  span.textContent = value ?? "";
+  return span.innerHTML;
 }
 
 function renderMessages(messages) {
@@ -53,11 +116,11 @@ function renderMessages(messages) {
     .map(
       (message) => `
         <tr>
-          <td>${message.message_control_id}</td>
-          <td>${message.message_type}</td>
-          <td>${message.sending_facility}</td>
-          <td>${message.encounter_class}</td>
-          <td><span class="status">${message.processing_status}</span></td>
+          <td>${escaped(message.message_control_id)}</td>
+          <td>${escaped(message.message_type)}</td>
+          <td>${escaped(message.sending_facility)}</td>
+          <td>${escaped(message.encounter_class)}</td>
+          <td><span class="status">${escaped(message.processing_status)}</span></td>
         </tr>
       `,
     )
@@ -75,7 +138,7 @@ function renderFailures(failures) {
       (failure) => `
         <tr>
           <td><span class="status failed">FAILED</span></td>
-          <td>${failure.error_reason}</td>
+          <td>${escaped(failure.error_reason)}</td>
           <td>${new Date(failure.created_at).toLocaleString()}</td>
         </tr>
       `,
@@ -96,12 +159,12 @@ function renderSignals(signals) {
       const levelClass = signal.signal_level.toLowerCase();
       return `
         <tr>
-          <td><span class="risk ${levelClass}">${signal.risk_score}</span></td>
-          <td>${signal.symptom}</td>
-          <td>${signal.facility}</td>
-          <td>${signal.date}</td>
-          <td>${signal.z_score}</td>
-          <td>${signal.signal_level}</td>
+          <td><span class="risk ${levelClass}">${escaped(signal.risk_score)}</span></td>
+          <td>${escaped(signal.symptom)}</td>
+          <td>${escaped(signal.facility)}</td>
+          <td>${escaped(signal.date)}</td>
+          <td>${escaped(signal.z_score)}</td>
+          <td>${escaped(signal.signal_level)}</td>
         </tr>
       `;
     })
@@ -110,11 +173,12 @@ function renderSignals(signals) {
 }
 
 async function refreshDashboard() {
-  const [summary, messages, failures, signals] = await Promise.all([
+  const [summary, messages, failures, signals, anomalies] = await Promise.all([
     fetchJson("/api/metrics/summary"),
     fetchJson("/api/messages?limit=8"),
-    fetchJson("/api/messages/errors?limit=5"),
-    fetchJson("/api/ml/signals?limit=8"),
+    fetchJson("/api/messages/errors?limit=50"),
+    fetchJson("/api/ml/signals?limit=50"),
+    fetchJson("/api/anomalies"),
   ]);
 
   setMetric("metric-total", formatNumber(summary.total_messages));
@@ -127,6 +191,13 @@ async function refreshDashboard() {
   renderMessages(messages);
   renderFailures(failures);
   renderSignals(signals);
+  dailyRows = anomalies.sort((a, b) => b.date.localeCompare(a.date));
+  const selected = facilityFilter.value;
+  facilityFilter.replaceChildren(new Option("All facilities", ""));
+  for (const name of [...new Set(dailyRows.map(row => row.facility))].sort()) {
+    facilityFilter.add(new Option(name, name, false, name === selected));
+  }
+  renderTrends();
 }
 
 submitButton.addEventListener("click", async () => {
@@ -139,6 +210,10 @@ submitButton.addEventListener("click", async () => {
       body: JSON.stringify({ message: messageInput.value }),
     });
     resultBox.textContent = JSON.stringify(response, null, 2);
+    if (response.status === "SUCCESS" && messageInput.value === currentSample.replaceAll("\r", "\n")) {
+      currentSample = sampleMessage();
+      messageInput.value = currentSample;
+    }
     await refreshDashboard();
   } catch (error) {
     resultBox.textContent = `Request failed: ${error.message}`;
@@ -148,7 +223,8 @@ submitButton.addEventListener("click", async () => {
 });
 
 resetButton.addEventListener("click", () => {
-  messageInput.value = `MSH|^~\\&|SYNTHETIC_HOSPITAL|FACILITY_A|PUBLIC_HEALTH_APP|RECEIVER|202605061200||ADT^A01|WEB${Date.now()}|P|2.5\rPID|1||PAT12345||SYNTHETIC^PATIENT||19800101|M\rPV1|1|E|ER||||1234^SYNTHETIC_PHYSICIAN\rOBX|1|ST|SYMPTOM||FEVER`;
+  currentSample = sampleMessage();
+  messageInput.value = currentSample;
   resultBox.textContent = "Ready.";
 });
 

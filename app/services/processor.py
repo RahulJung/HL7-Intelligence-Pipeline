@@ -19,7 +19,9 @@ class HL7Processor:
         parser: HL7Parser | None = None,
         validator: HL7Validator | None = None,
         transformer: HL7Transformer | None = None,
+        retain_raw: bool = True,
     ) -> None:
+        self.retain_raw = retain_raw
         self.parser = parser or HL7Parser()
         self.validator = validator or HL7Validator()
         self.transformer = transformer or HL7Transformer()
@@ -49,7 +51,7 @@ class HL7Processor:
                 assigned_location=transformed.assigned_location,
                 processing_status="SUCCESS",
                 processing_time_ms=processing_time_ms,
-                raw_message=transformed.raw_message,
+                raw_message=transformed.raw_message if self.retain_raw else "",
             )
             model.observations = [
                 Observation(
@@ -88,6 +90,8 @@ class HL7Processor:
         except (HL7ValidationError, Exception) as exc:
             db.rollback()
             error_reason = str(exc) if str(exc) else exc.__class__.__name__
+            if not self.retain_raw and not isinstance(exc, HL7ValidationError):
+                error_reason = "Unable to process this HL7 message"
             return self._persist_failure(db, raw_message, error_reason, self._elapsed_ms(started), parsed)
 
     def _persist_failure(
@@ -100,7 +104,7 @@ class HL7Processor:
     ) -> ProcessingResponse:
         failure = FailedMessage(
             error_reason=error_reason,
-            raw_message=raw_message.replace("\\r", "\r").strip(),
+            raw_message=raw_message.replace("\\r", "\r").strip() if self.retain_raw else "",
             processing_time_ms=processing_time_ms,
         )
         db.add(failure)
