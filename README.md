@@ -1,5 +1,11 @@
 # HL7 Intelligence Pipeline: A Synthetic Healthcare Interoperability and Analytics Platform
 
+The HL7 Intelligence Pipeline checks synthetic HL7 v2 messages before counting them in analytics. Submit a sample, trace it by control ID, and see how missing fields or unusual message volumes appear in the dashboard.
+
+## Independent review
+
+- [Download the reviewer guide (Word)](https://raw.githubusercontent.com/RahulJung/HL7-Intelligence-Pipeline/main/docs/Public_Health_Platforms_Reviewer_Guide.docx) — Start on page 2 for this platform’s three exercises (about 5 minutes).
+
 [HL7 interface](http://18.222.197.233:8080/) · [Analytics dashboard](http://18.222.197.233:8080/#analytics) · [EC2 deployment](EC2.md)
 
 [Local installation and testing guide (Word)](docs/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx) · [Deployment summary](DEPLOYMENT_SUMMARY.md) · [Word version](docs/DEPLOYMENT_SUMMARY.docx)
