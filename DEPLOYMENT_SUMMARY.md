@@ -1,28 +1,57 @@
-# Public health deployment overview
+# Public health deployment summary
 
-## Public demonstrations
+December 21, 2026  •  AWS EC2  •  Public demonstration
 
-Three public demonstrations share one Amazon EC2 instance. After consolidation, five containers serve three public interfaces. The HL7 dashboard shares the main FastAPI service. The deployment demonstrates integration of healthcare message processing, public health analytics, and document retrieval under a constrained computing budget. The evidence covers technical implementation and point-in-time availability. It establishes neither sustained availability nor adoption by healthcare organizations, clinical validation, or public health outcomes.
+Three applications share one Amazon Linux EC2 instance. Five containers serve three public interfaces. The HL7 workbench now includes analytics, so users can submit a synthetic message and see its effect without opening a second application.
 
-| Application | Public interface at verification | Demonstrated function |
-|---|---|---|
-| HL7 Intelligence Pipeline | [Message processing interface](http://18.222.197.233:8080/) and [analytics dashboard](http://18.222.197.233:8080/#analytics) | FastAPI services for synthetic HL7 v2 parsing, validation, identifier hashing, failed-message storage, metrics, anomaly detection and symptom scoring. The main page includes volume charts and an anomaly table. Anyone can submit a single synthetic message. Batch submissions are blocked. |
-| AI-Assisted Public Health Surveillance Platform | [Application](http://18.222.197.233:8081/) and [RAG assistant](http://18.222.197.233:8081/rag) | Synthetic encounters and surveillance metrics, interactive dashboards, and retrieval-augmented generation (RAG) over a local knowledge base. |
-| Public Health Analytics and Early Warning Platform | [Public Syndromic Surveillance Platform](http://18.222.197.233:8083/) | Streamlit interface for CDC public aggregate data and synthetic records, risk scoring, forecasting, geospatial views and document-assisted analysis. |
+Use only synthetic or public data. The demonstration links use unencrypted HTTP. The public IP address can change when the instance restarts.
 
-These links use an EC2 public IPv4 address and unencrypted HTTP. The address may change on stop/start. Use only synthetic or public information. A reachable page does not establish that every interactive control works.
+## Applications and releases
 
+### HL7 Intelligence Pipeline
 
-## Deployment design
+[Workbench](http://18.222.197.233:8080/)  ·  [Analytics](http://18.222.197.233:8080/#analytics)  ·  [v1.2.0](https://github.com/RahulJung/HL7-Intelligence-Pipeline/releases/tag/v1.2.0)  ·  [Installation and testing guide](https://github.com/RahulJung/HL7-Intelligence-Pipeline/releases/download/v1.2.0/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx)
 
-The three demonstrations share a small Linux EC2 instance. Docker Compose runs the application services. A separate Nginx gateway routes requests to loopback ports and restricts writes to the API services. SQLite and bind mounts preserve demo data across container recreation.
+FastAPI processes synthetic HL7 v2 messages. Plotly charts show daily volume and counts by type and facility. Users can filter the anomaly table and inspect symptom scores. The separate Streamlit service and public port 8082 were retired.
 
-- [HL7 deployment guide](EC2.md)
-- [Surveillance deployment guide](https://github.com/RahulJung/AI-Assisted-Public-Health-Surveillance-Platform/blob/v1.1.0/EC2.md)
-- [Early warning deployment guide](https://github.com/RahulJung/Public-Health-Analytics-and-Early-Warning-Platform/blob/v1.1.0/EC2.md)
+### AI-Assisted Public Health Surveillance Platform
 
-## Verification and limitations
+[Dashboard](http://18.222.197.233:8081/)  ·  [Knowledge assistant](http://18.222.197.233:8081/rag)  ·  [v1.1.0](https://github.com/RahulJung/AI-Assisted-Public-Health-Surveillance-Platform/releases/tag/v1.1.0)
 
-The deployment checks covered page availability, health endpoints, synthetic record counts, document retrieval and simulated API quota enforcement. The surveillance simulation generated 11,200 metric rows and 1,578 synthetic messages across 20 simulated facilities. These figures describe test data. No sustained load, model accuracy, clinical effectiveness or external adoption was measured.
+A static Next.js frontend connects to an internal FastAPI service. SQLite holds simulated encounters and metrics. Chroma supports local document retrieval. The simulation produced 11,200 metric rows and 1,578 synthetic messages across 20 fictional facilities.
 
-The consolidated HL7 image was built on EC2. The initial seed processed 584 synthetic messages across 30 days, including 581 successful records and three deliberately invalid examples. Two facility-day counts crossed the anomaly threshold. These are starting counts and will change with public submissions. The public single-message endpoint and browser form were tested successfully. Production deployments should add TLS, access controls, independent backups and monitoring.
+### Public Health Analytics and Early Warning Platform
+
+[Early warning dashboard](http://18.222.197.233:8083/)  ·  [v1.1.0](https://github.com/RahulJung/Public-Health-Analytics-and-Early-Warning-Platform/releases/tag/v1.1.0)
+
+Streamlit combines public CDC aggregate data and synthetic examples for trend analysis, risk scoring, forecasts and geographic views. Read-only reference documents support the question and answer features.
+
+## Hosting and access
+
+Docker Compose manages the four application containers. A separate Nginx gateway routes public requests to the local services. Mounted storage preserves records across container recreation. The two knowledge assistants use local retrieval and optional OpenAI generation with a limit of 20 attempted generations per app per UTC day.
+
+## Verification and release history
+
+### Deployment milestones
+
+**December 18, 2026** — All three repositories published v1.0.0. The original releases remain available in GitHub history.
+
+**December 20, 2026 (US Eastern)** — The applications went live on EC2. The v1.1.0 releases documented deployment templates and usage controls. The HL7 dashboard then moved into the main app. The port 8082 listener and firewall access were removed.
+
+**December 21, 2026, 01:08 UTC** — The HL7 v1.2.0 release points to [commit 0a019bc](https://github.com/RahulJung/HL7-Intelligence-Pipeline/commit/0a019bc63a265aeb65c593eabc5957a3340831e9). This timestamp falls on December 20 in US Eastern time. The two companion releases remain at v1.1.0.
+
+### What the checks established
+
+**Clean installation.** The downloaded HL7 ZIP was installed in a fresh Python 3.12 environment on macOS. All 12 tests passed. The local server returned UP. Windows and Linux installation instructions were included but were not independently run.
+
+**Repeatable test data.** The first seed run added 584 messages over 30 days. Of those, 581 succeeded and three intentionally failed validation. A second run added zero records. Two of the 90 facility-day observations exceeded the anomaly threshold. Public submissions change the live totals.
+
+**Public workbench.** A single synthetic message succeeded through both the API and the browser form. The gateway rejected a batch with HTTP 403 and an oversized request with HTTP 413. It allows 16 KiB per message and limits each IP to 10 submissions per minute with a small burst allowance.
+
+**Privacy and availability.** The public HL7 configuration discards raw web submissions and filters patient fields from message responses. Operational fields and derived analytics remain visible. All three public health endpoints returned HTTP 200 on December 21.
+
+### Remaining work
+
+Before broader use, add HTTPS, review access controls, verify backup recovery and test concurrent traffic. These checks establish point-in-time operation. They do not measure sustained availability, clinical accuracy, independent adoption or health outcomes.
+
+[Download this summary in Word](docs/DEPLOYMENT_SUMMARY.docx) · [EC2 configuration](EC2.md)

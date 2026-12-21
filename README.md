@@ -2,6 +2,8 @@
 
 [HL7 interface](http://18.222.197.233:8080/) · [Analytics dashboard](http://18.222.197.233:8080/#analytics) · [EC2 deployment](EC2.md)
 
+[Local installation and testing guide (Word)](docs/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx) · [Deployment summary](DEPLOYMENT_SUMMARY.md) · [Word version](docs/DEPLOYMENT_SUMMARY.docx)
+
 Public HTTP demonstration. Use only public or synthetic data. Single-message submissions are public. Batch submissions are restricted and the address may change.
 
 ## Overview
