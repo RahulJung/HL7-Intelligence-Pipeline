@@ -1,43 +1,43 @@
-# HL7 Intelligence Pipeline: A Synthetic Healthcare Interoperability and Analytics Platform
+# HL7 Intelligence Pipeline
 
-The HL7 Intelligence Pipeline checks synthetic HL7 v2 messages before counting them in analytics. Submit a sample, trace it by control ID, and see how missing fields or unusual message volumes appear in the dashboard.
+When a hospital sends more messages than usual, which records pass validation and which symptoms account for the increase? Follow a synthetic HL7 v2 message from submission to the facility chart, then inspect the observations behind a flagged day.
 
-## Independent review
+[GitHub repository](https://github.com/RahulJung/HL7-Intelligence-Pipeline) · **[Open the live workbench](http://18.222.197.233:8080/#try-it)** · [Reviewer guide](docs/Public_Health_Platforms_Reviewer_Guide.docx) · [Technical white paper (PDF)](docs/HL7_Intelligence_Pipeline_Whitepaper.pdf) · [White paper (Word)](docs/HL7_Intelligence_Pipeline_Whitepaper.docx)
 
-- [Download the reviewer guide (Word)](https://raw.githubusercontent.com/RahulJung/HL7-Intelligence-Pipeline/main/docs/Public_Health_Platforms_Reviewer_Guide.docx) — Start on page 2 for this platform’s three exercises (about 5 minutes).
+> [!IMPORTANT]
+> Use synthetic data only. The shared demo runs over public HTTP and its address may change. Never submit patient information, personal identifiers, confidential records or credentials. Local configurations can retain raw messages even when the structured patient ID is hashed.
 
-[HL7 interface](http://18.222.197.233:8080/) · [Analytics dashboard](http://18.222.197.233:8080/#analytics) · [EC2 deployment](EC2.md)
+## [v1.2.0](https://github.com/RahulJung/HL7-Intelligence-Pipeline/releases/tag/v1.2.0)
 
-[Local installation and testing guide (Word)](docs/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx) · [Deployment summary](DEPLOYMENT_SUMMARY.md) · [Word version](docs/DEPLOYMENT_SUMMARY.docx)
+**[Download the v1.2.0 source ZIP](https://github.com/RahulJung/HL7-Intelligence-Pipeline/archive/refs/tags/v1.2.0.zip)** · **[Local installation and testing guide (Word)](https://github.com/RahulJung/HL7-Intelligence-Pipeline/releases/download/v1.2.0/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx)**
 
-Public HTTP demonstration. Use only public or synthetic data. Single-message submissions are public. Batch submissions are restricted and the address may change.
+The HL7 workbench and analytics dashboard now run in one FastAPI application. Submit a synthetic message, trace its control ID, and compare daily volumes by facility without starting a separate Streamlit server.
 
-## Overview
+[Full changelog since v1.1.0](https://github.com/RahulJung/HL7-Intelligence-Pipeline/compare/v1.1.0...v1.2.0)
 
-HL7 Intelligence Pipeline is a complete Python application for synthetic HL7 v2 ingestion, validation, transformation, persistence, observability, analytics, explainable anomaly detection, and AI/ML-ready symptom signal scoring. It is designed as a public portfolio project that demonstrates backend engineering and healthcare interoperability skills without using private data or proprietary system details.
+## Live demonstration
 
-The application accepts synthetic HL7 messages through a FastAPI backend, parses key ADT and OBX fields, validates required segments, hashes patient identifiers before storage, persists valid messages, routes invalid messages to a dead-letter table, exposes operational APIs, powers an integrated analytics dashboard, and produces explainable surveillance-style signals from symptom observations.
+Allow about five minutes for the three exercises on page 2 of the [independent reviewer guide](docs/Public_Health_Platforms_Reviewer_Guide.docx). The public gateway accepts individual messages and blocks batch submissions.
 
-## Why This Project Matters
+| Open a module | What to try | What to check |
+|---|---|---|
+| [Workbench](http://18.222.197.233:8080/#try-it) | Click **Reset sample**, then **Process message**. Remove the `PV1` line and submit again. | Find the first control ID in recent messages. The second submission should report a missing segment. |
+| [Operational analytics](http://18.222.197.233:8080/#analytics) | Select `DEMO_NORTH`, then `DEMO_WEST`. Clear **Flagged days only**. | Compare the December 7 and December 16 peaks with surrounding days. |
+| [Signal detection](http://18.222.197.233:8080/#signals) | Find a high-scoring fever signal for one of those facilities. | Compare the observation count and emergency share with the explanation. |
 
-Healthcare data pipelines need reliable ingestion, validation, privacy-aware transformation, operational visibility, and analytics-ready outputs. This project demonstrates those concepts with a clean synthetic-data-only implementation suitable for experimentation, interviews, and professional engineering review.
+## Contents
 
-## Key Features
+- [Research question and scope](#research-question-and-scope) · [Architecture](#architecture) · [Synthetic data](#synthetic-data)
+- [Detection and evaluation](#detection-and-evaluation) · [Local setup](#local-setup) · [Testing](#testing)
+- [API reference](#api-reference) · [AWS deployment](#aws-deployment) · [Future work and research directions](#future-work-and-research-directions)
 
-- FastAPI ingestion endpoint for JSON and plain-text HL7 messages
-- HL7 v2 parsing with `python-hl7`
-- Required segment and field validation for `MSH`, `PID`, and `PV1`
-- Dead-letter persistence for failed messages
-- Patient ID hashing before database storage
-- SQLAlchemy persistence with SQLite by default and PostgreSQL-ready configuration
-- Metrics APIs for throughput, success rate, latency, message type, facility, and encounter class
-- Explainable z-score anomaly detection by facility and date
-- AI/ML-ready symptom signal detection with risk scoring by facility, date, OBX symptom, z-score, and emergency encounter share
-- Built-in landing UI with live HL7 submission, metrics, recent messages, failed messages, and AI/ML signal detection
-- Integrated Plotly charts with facility filtering and a daily anomaly table
-- Synthetic HL7 message generator with valid and intentionally invalid examples
-- Pytest coverage for parser, validator, transformer, hashing, and processor behavior
-- Docker and Docker Compose support
+## Research question and scope
+
+Can a reviewer trace a change in daily message volume back to accepted encounters and separate it from validation failures?
+
+The parser reads admission, discharge and transfer (ADT) messages and optional observation (OBX) segments. Validation checks for `MSH`, `PID` and `PV1`, plus a control ID, message type, sending facility and timestamp. Failed submissions appear in operational metrics and a separate error table. Only accepted messages contribute to daily volume.
+
+These checks cover a subset of HL7 v2. The synthetic examples illustrate reporting patterns and cannot establish disease incidence or clinical risk.
 
 ## Architecture
 
@@ -71,20 +71,11 @@ flowchart TD
 - Docker and Docker Compose
 - Ruff
 
-## API Endpoints
+## Synthetic data
 
-- `GET /`: built-in landing UI and live HL7 workbench
-- `GET /health`: health check
-- `POST /api/hl7/process`: process one HL7 message
-- `POST /api/hl7/batch`: process multiple HL7 messages
-- `GET /api/messages`: paginated processed messages
-- `GET /api/messages/{id}`: one processed message and observations
-- `GET /api/messages/errors`: failed messages
-- `GET /api/metrics/summary`: operational and analytics summary
-- `GET /api/anomalies`: z-score anomaly detection output
-- `GET /api/ml/signals`: explainable symptom-level signal detection output
+The [demo generator](app/seed_demo.py) covers November 20 through December 19, 2026. Each fictional facility normally sends four to eight messages per day. Two days contain 25 emergency encounters each, all with fever observations. Three deliberately invalid messages exercise the failure path.
 
-## Sample HL7 Message
+### Sample HL7 message
 
 ```text
 MSH|^~\&|SYNTHETIC_HOSPITAL|FACILITY_A|PUBLIC_HEALTH_APP|RECEIVER|202605061200||ADT^A01|MSG00001|P|2.5
@@ -93,14 +84,25 @@ PV1|1|E|ER||||1234^PHYSICIAN
 OBX|1|ST|SYMPTOM||FEVER
 ```
 
-## How To Run Locally
+## Detection and evaluation
+
+[Volume detection](app/services/anomaly_detection.py) compares each daily count with the mean for that facility and flags z-scores above 2. The baseline includes the day being scored. A constant series receives a z-score of zero.
+
+[Symptom scoring](app/services/signal_detection.py) groups observations by facility, date and symptom. Each observation adds eight points up to 35. Each positive standard deviation adds 25 points up to 45. Emergency encounters contribute up to 20 points in proportion to their share. The rounded score is low below 40, medium from 40 to 69 and high from 70 onward.
+
+On a freshly seeded database, check for 25 messages at `DEMO_NORTH` on December 7 and `DEMO_WEST` on December 16. Compare both with `DEMO_CENTRAL`, which has no injected spike. Shared demo counts can change with submissions. This exercise checks known inputs and provides no estimate of real-world detection accuracy.
+
+## Local setup
+
+From the extracted release or repository root, use Python 3.12 and SQLite for a local run.
+
+### Native installation
 
 ```bash
-cd hl7-intelligence-pipeline
-python -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python scripts/generate_synthetic_hl7.py
+python -m app.seed_demo
 uvicorn app.main:app --reload
 ```
 
@@ -108,16 +110,15 @@ The API will be available at `http://localhost:8000`.
 
 The built-in landing UI will be available at `http://localhost:8000/`. It includes an explanation of the pipeline, a synthetic HL7 submission form, live metrics, recent processed messages, failed-message visibility, and AI/ML signal detection output.
 
-## Integrated analytics
+### Integrated analytics
 
 Open [Analytics](http://localhost:8000/#analytics) on the main page. Inspect the daily volume chart by facility, hover over chart points for counts, and clear **Flagged days only** to view all facility-day observations. A red point marks a day when at least one selected facility exceeded its volume threshold.
 
-To populate the configured demo database, run `python -m app.seed_demo` or `docker compose exec -T api python -m app.seed_demo` inside a running Compose deployment. The command processes 30 days of synthetic ADT messages across three fictional facilities, including two volume spikes and three intentional validation failures. Repeating it skips existing demo records. The public gateway accepts single synthetic messages and blocks batch submissions.
+To seed Docker, run `docker compose exec -T api python -m app.seed_demo` inside a running Compose deployment. Repeating it skips existing demo records.
 
-## How To Run With Docker
+### Docker Compose
 
 ```bash
-cd hl7-intelligence-pipeline
 docker compose up --build
 ```
 
@@ -137,7 +138,24 @@ Example PostgreSQL URL:
 postgresql+psycopg2://hl7_user:hl7_password@postgres:5432/hl7_pipeline
 ```
 
-## Example Requests
+## Testing
+
+Run `python -m pytest -q` from the project root. To generate additional sample files, run `python scripts/generate_synthetic_hl7.py`. For linting, run `ruff check .`.
+
+## API reference
+
+- `GET /`: built-in landing UI and live HL7 workbench
+- `GET /health`: health check
+- `POST /api/hl7/process`: process one HL7 message
+- `POST /api/hl7/batch`: process multiple HL7 messages
+- `GET /api/messages`: paginated processed messages
+- `GET /api/messages/{id}`: one processed message and observations
+- `GET /api/messages/errors`: failed messages
+- `GET /api/metrics/summary`: operational and analytics summary
+- `GET /api/anomalies`: z-score anomaly detection output
+- `GET /api/ml/signals`: explainable symptom-level signal detection output
+
+### Example requests
 
 ```bash
 curl http://localhost:8000/health
@@ -155,60 +173,18 @@ curl http://localhost:8000/api/anomalies
 curl http://localhost:8000/api/ml/signals
 ```
 
-## AI/ML Use Case
+See [API examples](docs/api_examples.md) for additional requests.
 
-The project demonstrates an AI-ready public health surveillance workflow using synthetic HL7 messages. The pipeline extracts structured features from HL7 events, including facility, timestamp, encounter class, and OBX symptom observations. The `/api/ml/signals` endpoint groups symptoms by facility and date, calculates baseline averages and z-scores, incorporates emergency encounter share, and returns an explainable risk score.
+## AWS deployment
 
-This is intentionally simple and transparent for portfolio review. It shows how interoperability data can become model-ready features for future time-series forecasting, NLP symptom classification, cluster detection, or real-time signal ranking.
+The [EC2 guide](EC2.md) describes the gateway and deployment configuration. The [deployment summary](DEPLOYMENT_SUMMARY.md) is also available in [Word](docs/DEPLOYMENT_SUMMARY.docx).
 
-Signal output fields include:
+## Future work and research directions
 
-- `facility`: synthetic sending facility
-- `date`: event date from the HL7 message timestamp
-- `symptom`: normalized OBX symptom value
-- `message_count`: number of matching symptom observations
-- `baseline_average`: historical average for the same facility and symptom
-- `z_score`: explainable anomaly score
-- `emergency_share`: share of records mapped to emergency encounters
-- `risk_score`: combined transparent score from volume, anomaly strength, and acuity
-- `signal_level`: `Low`, `Medium`, or `High`
-- `explanation`: human-readable model explanation
+- Compare the current baseline with a rolling baseline that uses only prior days. Measure false alarms and detection delays against labeled synthetic spikes.
+- Simulate duplicate messages and delayed batches to test whether reporting artifacts can be distinguished from changes in encounter volume.
+- Map encounters and observations to FHIR resources and test which fields survive a round trip.
 
-## Whitepaper
+## References and license
 
-A technical whitepaper is included in the `docs/` folder:
-
-- `docs/HL7_Intelligence_Pipeline_Whitepaper.pdf`
-- `docs/HL7_Intelligence_Pipeline_Whitepaper.docx`
-
-## Data Privacy And Safety
-
-This project uses synthetic HL7 messages only. It does not require or include real patient records. Patient IDs are hashed before storage, and structured logs intentionally omit patient names and raw patient identifiers.
-
-## Testing
-
-```bash
-cd hl7-intelligence-pipeline
-pytest
-```
-
-Optional linting:
-
-```bash
-ruff check .
-```
-
-## Future Improvements
-
-- Kafka-based streaming ingestion
-- PostgreSQL production deployment
-- FHIR transformation support
-- NLP symptom classification
-- Real-time anomaly detection
-- Prometheus and Grafana monitoring
-- Role-based access control
-- Cloud deployment on AWS
-
-## Disclaimer
-
-This project is an independent technical demonstration using synthetic HL7 messages and publicly documented healthcare interoperability standards. It does not contain real patient data, proprietary source code, employer-owned implementation details, internal government architecture, or production system information. The project is intended solely to demonstrate software engineering concepts in healthcare interoperability, backend processing, validation, observability, analytics, and scalable data pipeline design.
+See the [architecture notes](docs/architecture.md) and [technical white paper](docs/HL7_Intelligence_Pipeline_Whitepaper.pdf) for design details. This independent synthetic-data demonstration is distributed under the [MIT License](LICENSE).
