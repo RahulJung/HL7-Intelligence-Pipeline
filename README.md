@@ -2,12 +2,12 @@
 
 When a hospital sends more messages than usual, which records pass validation and which symptoms account for the increase? Follow a synthetic HL7 v2 message from submission to the facility chart, then inspect the observations behind a flagged day.
 
-### Link to the platform: [Open the live workbench](http://18.222.197.233:8080/#try-it)
-### GitHub Repo : [GitHub repository](https://github.com/RahulJung/HL7-Intelligence-Pipeline)
-### Public Reviewer Guide: [Reviewer guide](docs/Public_Health_Platforms_Reviewer_Guide.docx)
-### Local Installation Guide: [Local installation and testing guide (Word)](https://github.com/RahulJung/HL7-Intelligence-Pipeline/releases/download/v1.2.0/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx)
-### Technical Whitepaper: [Technical white paper (PDF)](docs/HL7_Intelligence_Pipeline_Whitepaper.pdf) 
-### Technical Whitepaper dox: [White paper (Word)](docs/HL7_Intelligence_Pipeline_Whitepaper.docx)
+#### Link to the platform: [Open the live workbench](http://18.222.197.233:8080/#try-it)
+#### GitHub Repo : [GitHub repository](https://github.com/RahulJung/HL7-Intelligence-Pipeline)
+#### Public Reviewer Guide: [Reviewer guide](docs/Public_Health_Platforms_Reviewer_Guide.docx)
+#### Local Installation Guide: [Local installation and testing guide (Word)](https://github.com/RahulJung/HL7-Intelligence-Pipeline/releases/download/v1.2.0/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx)
+#### Technical Whitepaper: [Technical white paper (PDF)](docs/HL7_Intelligence_Pipeline_Whitepaper.pdf) 
+#### Technical Whitepaper dox: [White paper (Word)](docs/HL7_Intelligence_Pipeline_Whitepaper.docx)
 
 > [!IMPORTANT]
 > Use synthetic data only. The shared demo runs over public HTTP and its address may change. Never submit patient information, personal identifiers, confidential records or credentials. Local configurations can retain raw messages even when the structured patient ID is hashed.
