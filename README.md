@@ -4,17 +4,17 @@ When a hospital sends more messages than usual, which records pass validation an
 
 #### Link to the platform: [Open the live workbench](http://18.222.197.233:8080/#try-it)
 #### GitHub Repo : [GitHub repository](https://github.com/RahulJung/HL7-Intelligence-Pipeline)
-#### Public Reviewer Guide: [Reviewer guide](docs/Public_Health_Platforms_Reviewer_Guide.docx)
-#### Local Installation Guide: [Local installation and testing guide (Word)](https://github.com/RahulJung/HL7-Intelligence-Pipeline/releases/download/v1.2.0/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx)
+#### Public Reviewer Guide: [v1.2.0 reviewer guide (Word)](docs/Public_Health_Platforms_Reviewer_Guide.docx)
+#### Local Installation Guide: [v1.2.0 installation guide (Word)](docs/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx)
 #### Technical Whitepaper: [Technical white paper (PDF)](docs/HL7_Intelligence_Pipeline_Whitepaper.pdf) 
-#### Technical Whitepaper dox: [White paper (Word)](docs/HL7_Intelligence_Pipeline_Whitepaper.docx)
+#### Technical Whitepaper: [White paper (Word)](docs/HL7_Intelligence_Pipeline_Whitepaper.docx)
 
 > [!IMPORTANT]
 > Use synthetic data only. The shared demo runs over public HTTP and its address may change. Never submit patient information, personal identifiers, confidential records or credentials. Local configurations can retain raw messages even when the structured patient ID is hashed.
 
 ## [v1.2.0](https://github.com/RahulJung/HL7-Intelligence-Pipeline/releases/tag/v1.2.0)
 
-**[Download the v1.2.0 source ZIP](https://github.com/RahulJung/HL7-Intelligence-Pipeline/archive/refs/tags/v1.2.0.zip)** · **[Local installation and testing guide (Word)](https://github.com/RahulJung/HL7-Intelligence-Pipeline/releases/download/v1.2.0/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx)**
+**[Download the v1.2.0 source ZIP](https://github.com/RahulJung/HL7-Intelligence-Pipeline/archive/refs/tags/v1.2.0.zip)** · **[v1.2.0 installation guide (Word)](docs/HL7-Intelligence-Pipeline-v1.2.0-Local-Guide.docx)**
 
 The HL7 workbench and analytics dashboard now run in one FastAPI application. Submit a synthetic message, trace its control ID, and compare daily volumes by facility without starting a separate Streamlit server.
 
@@ -119,21 +119,23 @@ From the extracted release or repository root, use Python 3.12 and SQLite for a 
 
 ### Native installation
 
+The native server uses port 18090. Docker and the curl examples below use port 8000. For native testing, replace localhost:8000 with 127.0.0.1:18090 in those examples.
+
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python -m app.seed_demo
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --host 127.0.0.1 --port 18090
 ```
 
-The API will be available at `http://localhost:8000`.
+The API will be available at `http://127.0.0.1:18090`.
 
-The built-in landing UI will be available at `http://localhost:8000/`. It includes an explanation of the pipeline, a synthetic HL7 submission form, live metrics, recent processed messages, failed-message visibility, and statistical signal scores.
+The built-in landing UI will be available at `http://127.0.0.1:18090/`. It includes an explanation of the pipeline, a synthetic HL7 submission form, live metrics, recent processed messages, failed-message visibility, and statistical signal scores.
 
 ### Integrated analytics
 
-Open [Analytics](http://localhost:8000/#analytics) on the main page. Inspect the daily volume chart by facility, hover over chart points for counts, and clear **Flagged days only** to view all facility-day observations. A red point marks a day when at least one selected facility exceeded its volume threshold.
+Open [Analytics](http://127.0.0.1:18090/#analytics) on the main page. Inspect the daily volume chart by facility, hover over chart points for counts, and clear **Flagged days only** to view all facility-day observations. A red point marks a day when at least one selected facility exceeded its volume threshold.
 
 To seed Docker, run `docker compose exec -T api python -m app.seed_demo` inside a running Compose deployment. Repeating it skips existing demo records.
 
